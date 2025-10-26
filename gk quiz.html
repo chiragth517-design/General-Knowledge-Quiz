@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Knowledge Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .category-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .category-btn {
+            padding: 15px;
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .question-number {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #343a40;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background-color: #f1f3f5;
+            border-color: #adb5bd;
+        }
+        
+        .option.selected {
+            background-color: #d0ebff;
+            border-color: #339af0;
+        }
+        
+        .option.correct {
+            background-color: #d3f9d8;
+            border-color: #51cf66;
+        }
+        
+        .option.incorrect {
+            background-color: #ffe3e3;
+            border-color: #ff6b6b;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .score {
+            font-size: 3rem;
+            color: #1a2a6c;
+            margin: 20px 0;
+        }
+        
+        .score-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #495057;
+        }
+        
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .category-selection {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>CREATED BY CHIRAG THAKUR MALTOL</h1>
+    <div class="container">
+        <header>
+            <h1>General Knowledge Quiz</h1>
+            <p class="tagline">Test your knowledge across various topics</p>
+        </header>
+        
+        <div class="content">
+            <div class="category-selection" id="categorySelection">
+                <button class="category-btn" data-category="general">General Knowledge</button>
+                <button class="category-btn" data-category="science">Science</button>
+                <button class="category-btn" data-category="history">History</button>
+                <button class="category-btn" data-category="geography">Geography</button>
+                <button class="category-btn" data-category="sports">Sports</button>
+                <button class="category-btn" data-category="entertainment">Entertainment</button>
+            </div>
+            
+            <div class="quiz-container" id="quizContainer">
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                
+                <div class="question-container">
+                    <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                    <div class="question-text" id="questionText">What is the capital of France?</div>
+                    
+                    <div class="options-container" id="optionsContainer">
+                        <div class="option" data-index="0">Paris</div>
+                        <div class="option" data-index="1">London</div>
+                        <div class="option" data-index="2">Berlin</div>
+                        <div class="option" data-index="3">Madrid</div>
+                    </div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn" disabled>Previous</button>
+                    <button class="nav-btn" id="nextBtn">Next</button>
+                    <button class="nav-btn" id="submitBtn" style="display: none;">Submit Quiz</button>
+                </div>
+            </div>
+            
+            <div class="result-container" id="resultContainer">
+                <h2>Quiz Completed!</h2>
+                <div class="score" id="score">0/10</div>
+                <div class="score-text" id="scoreText">Keep learning to improve your knowledge!</div>
+                <button class="restart-btn" id="restartBtn">Take Another Quiz</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>General Knowledge Quiz &copy; 2023 | Test your knowledge and learn something new!</p>
+    </footer>
+
+    <script>
+        // Quiz data organized by category
+        const quizData = {
+            general: [
+                {
+                    question: "What is the capital of France?",
+                    options: ["Paris", "London", "Berlin", "Madrid"],
+                    answer: 0
+                },
+                {
+                    question: "Which planet is known as the Red Planet?",
+                    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                    answer: 1
+                },
+                {
+                    question: "Who wrote 'Romeo and Juliet'?",
+                    options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"],
+                    answer: 1
+                },
+                {
+                    question: "What is the largest ocean on Earth?",
+                    options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                    answer: 3
+                },
+                {
+                    question: "Which element has the chemical symbol 'O'?",
+                    options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
+                    answer: 1
+                },
+                {
+                    question: "In which year did World War II end?",
+                    options: ["1943", "1944", "1945", "1946"],
+                    answer: 2
+                },
+                {
+                    question: "What is the currency of Japan?",
+                    options: ["Yuan", "Won", "Yen", "Ringgit"],
+                    answer: 2
+                },
+                {
+                    question: "Which country is known as the Land of the Rising Sun?",
+                    options: ["China", "Thailand", "Japan", "South Korea"],
+                    answer: 2
+                },
+                {
+                    question: "How many continents are there?",
+                    options: ["5", "6", "7", "8"],
+                    answer: 2
+                },
+                {
+                    question: "What is the hardest natural substance on Earth?",
+                    options: ["Gold", "Iron", "Diamond", "Platinum"],
+                    answer: 2
+                }
+            ],
+            science: [
+                {
+                    question: "What is the chemical symbol for gold?",
+                    options: ["Go", "Gd", "Au", "Ag"],
+                    answer: 2
+                },
+                {
+                    question: "Which gas do plants absorb from the atmosphere?",
+                    options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+                    answer: 2
+                },
+                {
+                    question: "What is the speed of light?",
+                    options: ["299,792,458 m/s", "150,000,000 m/s", "1,080,000,000 km/h", "670,616,629 mph"],
+                    answer: 0
+                },
+                {
+                    question: "Which planet has the most moons?",
+                    options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+                    answer: 1
+                },
+                {
+                    question: "What is the main gas found in the Earth's atmosphere?",
+                    options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+                    answer: 2
+                }
+            ],
+            history: [
+                {
+                    question: "In which year did the Titanic sink?",
+                    options: ["1910", "1912", "1914", "1916"],
+                    answer: 1
+                },
+                {
+                    question: "Who was the first President of the United States?",
+                    options: ["Thomas Jefferson", "John Adams", "George Washington", "James Madison"],
+                    answer: 2
+                },
+                {
+                    question: "The ancient Egyptian pyramids were built as:",
+                    options: ["Palaces", "Tombs", "Temples", "Observatories"],
+                    answer: 1
+                },
+                {
+                    question: "Which empire was ruled by Alexander the Great?",
+                    options: ["Roman Empire", "Ottoman Empire", "Macedonian Empire", "Persian Empire"],
+                    answer: 2
+                },
+                {
+                    question: "When did World War I begin?",
+                    options: ["1912", "1914", "1916", "1918"],
+                    answer: 1
+                }
+            ],
+            geography: [
+                {
+                    question: "What is the longest river in the world?",
+                    options: ["Amazon River", "Nile River", "Yangtze River", "Mississippi River"],
+                    answer: 1
+                },
+                {
+                    question: "Which country has the largest population?",
+                    options: ["India", "United States", "China", "Indonesia"],
+                    answer: 2
+                },
+                {
+                    question: "What is the smallest country in the world?",
+                    options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+                    answer: 1
+                },
+                {
+                    question: "Which desert is the largest in the world?",
+                    options: ["Gobi Desert", "Sahara Desert", "Arabian Desert", "Kalahari Desert"],
+                    answer: 1
+                },
+                {
+                    question: "What is the capital of Australia?",
+                    options: ["Sydney", "Melbourne", "Canberra", "Perth"],
+                    answer: 2
+                }
+            ],
+            sports: [
+                {
+                    question: "How many players are there in a soccer team?",
+                    options: ["9", "10", "11", "12"],
+                    answer: 2
+                },
+                {
+                    question: "Which country won the first FIFA World Cup in 1930?",
+                    options: ["Brazil", "Uruguay", "Argentina", "Italy"],
+                    answer: 1
+                },
+                {
+                    question: "In tennis, what is a zero score called?",
+                    options: ["Love", "Nil", "Zero", "Null"],
+                    answer: 0
+                },
+                {
+                    question: "Which sport uses a shuttlecock?",
+                    options: ["Tennis", "Badminton", "Squash", "Table Tennis"],
+                    answer: 1
+                },
+                {
+                    question: "How many rings are there in the Olympic symbol?",
+                    options: ["4", "5", "6", "7"],
+                    answer: 1
+                }
+            ],
+            entertainment: [
+                {
+                    question: "Who directed the movie 'Jurassic Park'?",
+                    options: ["Steven Spielberg", "James Cameron", "George Lucas", "Peter Jackson"],
+                    answer: 0
+                },
+                {
+                    question: "Which actor played Iron Man in the Marvel Cinematic Universe?",
+                    options: ["Chris Evans", "Chris Hemsworth", "Robert Downey Jr.", "Mark Ruffalo"],
+                    answer: 2
+                },
+                {
+                    question: "What is the name of the fictional continent where Game of Thrones takes place?",
+                    options: ["Middle-earth", "Westeros", "Narnia", "Azeroth"],
+                    answer: 1
+                },
+                {
+                    question: "Which singer is known as the 'Queen of Pop'?",
+                    options: ["Beyoncé", "Madonna", "Lady Gaga", "Rihanna"],
+                    answer: 1
+                },
+                {
+                    question: "Which animated movie features the song 'Let It Go'?",
+                    options: ["Moana", "Tangled", "Frozen", "The Princess and the Frog"],
+                    answer: 2
+                }
+            ]
+        };
+
+        // DOM elements
+        const categorySelection = document.getElementById('categorySelection');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultContainer = document.getElementById('resultContainer');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const scoreElement = document.getElementById('score');
+        const scoreText = document.getElementById('scoreText');
+
+        // Quiz state
+        let currentCategory = '';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        // Initialize the application
+        function init() {
+            // Add event listeners to category buttons
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    currentCategory = button.getAttribute('data-category');
+                    startQuiz(currentCategory);
+                });
+            });
+
+            // Add event listeners to navigation buttons
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', showResults);
+            restartBtn.addEventListener('click', restartQuiz);
+        }
+
+        // Start the quiz with selected category
+        function startQuiz(category) {
+            currentQuestions = quizData[category];
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            
+            categorySelection.style.display = 'none';
+            quizContainer.style.display = 'block';
+            
+            showQuestion();
+        }
+
+        // Display the current question
+        function showQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            
+            // Update question number and text
+            questionNumber.textContent = `Question ${currentQuestionIndex + 1} of ${currentQuestions.length}`;
+            questionText.textContent = question.question;
+            
+            // Update progress bar
+            progressBar.style.width = `${((currentQuestionIndex + 1) / currentQuestions.length) * 100}%`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Add new options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.setAttribute('data-index', index);
+                optionElement.textContent = option;
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === currentQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            // Remove selected class from all options
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            options[optionIndex].classList.add('selected');
+            
+            // Save user's answer
+            userAnswers[currentQuestionIndex] = optionIndex;
+        }
+
+        // Show previous question
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        // Show next question
+        function showNextQuestion() {
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            }
+        }
+
+        // Calculate and display results
+        function showResults() {
+            // Calculate score
+            score = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.answer) {
+                    score++;
+                }
+            });
+            
+            // Display results
+            quizContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            scoreElement.textContent = `${score}/${currentQuestions.length}`;
+            
+            // Set score text based on performance
+            const percentage = (score / currentQuestions.length) * 100;
+            if (percentage >= 80) {
+                scoreText.textContent = "Excellent! You're a GK master!";
+            } else if (percentage >= 60) {
+                scoreText.textContent = "Good job! You have solid knowledge.";
+            } else if (percentage >= 40) {
+                scoreText.textContent = "Not bad! Keep learning to improve.";
+            } else {
+                scoreText.textContent = "Keep studying! You'll get better with practice.";
+            }
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            resultContainer.style.display = 'none';
+            categorySelection.style.display = 'grid';
+            currentCategory = '';
+            currentQuestions = [];
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            score = 0;
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
